@@ -18,6 +18,8 @@ func (r *repository) UpdateTask(ctx context.Context, request model.Task) (err er
 		Title:       request.Title,
 		Description: request.Description,
 		Status:      request.Status,
+		Priority:    request.Priority,
+		Order:       request.Order,
 		Label:       request.Label,
 		DueDate:     request.DueDate,
 		UpdatedBy:   request.UpdatedBy,

@@ -2,6 +2,7 @@ package http
 
 import (
 	"base/internal/inbound/http/labels"
+	"base/internal/inbound/http/subtasks"
 	"base/internal/inbound/http/tasks"
 	"base/internal/inbound/http/users"
 	pkgResource "base/pkg/resource"
@@ -19,9 +20,10 @@ type Inbound struct {
 
 	Resource pkgResource.Resource
 
-	Users  users.Controller
-	Labels labels.Controller
-	Tasks  tasks.Controller
+	Users    users.Controller
+	Labels   labels.Controller
+	Tasks    tasks.Controller
+	Subtasks subtasks.Controller
 }
 
 func (i Inbound) Routes(ec *echo.Echo) {
@@ -40,4 +42,10 @@ func (i Inbound) Routes(ec *echo.Echo) {
 	users.RegisterHandlers(v1, users.NewStrictHandler(&i.Users, nil))
 	labels.RegisterHandlers(v1, labels.NewStrictHandler(&i.Labels, nil))
 	tasks.RegisterHandlers(v1, tasks.NewStrictHandler(&i.Tasks, nil))
+
+	// Register subtask routes manually
+	v1.POST("/subtasks", i.Subtasks.CreateSubtask)
+	v1.GET("/tasks/:taskId/subtasks", i.Subtasks.GetSubtasksByTaskID)
+	v1.PUT("/subtasks/:id", i.Subtasks.UpdateSubtask)
+	v1.DELETE("/subtasks/:id", i.Subtasks.DeleteSubtask)
 }

@@ -37,6 +37,10 @@ func (r *repository) GetTask(ctx context.Context, filter map[string]interface{},
 			sortField = "due_date"
 		case "title":
 			sortField = "title"
+		case "priority":
+			sortField = "priority"
+		case "order":
+			sortField = "\"order\""
 		default:
 			sortField = "id" // Default sort field
 		}
@@ -48,11 +52,13 @@ func (r *repository) GetTask(ctx context.Context, filter map[string]interface{},
 
 		db = db.Order(sortField + " " + sortOrder)
 	} else {
-		db = db.Order("id ASC") // Default order
+		db = db.Order("\"order\" ASC, priority DESC") // Default order by order field, then priority
 	}
 
 	// Execute the query
-	result := db.Preload("Label").Find(&tasks)
+	result := db.Preload("Label").Preload("Subtasks", func(db *gorm.DB) *gorm.DB {
+		return db.Order("\"order\" ASC")
+	}).Find(&tasks)
 	err = util.HandleError(result)
 
 	return
@@ -63,8 +69,10 @@ func (r *repository) GetTaskId(ctx context.Context, id int) (task model.Task, er
 	span, ctx := util.UpdateCtxSpanRepository(ctx)
 	defer span.End()
 
-	// Executing the query to find the task by ID and preload the associated labels
-	result := r.DbGorm.WithContext(ctx).Preload("Label").First(&task, id)
+	// Executing the query to find the task by ID and preload the associated labels and subtasks
+	result := r.DbGorm.WithContext(ctx).Preload("Label").Preload("Subtasks", func(db *gorm.DB) *gorm.DB {
+		return db.Order("\"order\" ASC")
+	}).First(&task, id)
 
 	// Handling errors that might occur during the query
 	if err = result.Error; err != nil {
