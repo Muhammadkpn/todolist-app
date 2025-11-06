@@ -8,7 +8,7 @@ import (
 )
 
 // CreateTask(ctx context.Context, request model.Tasks) (err error)
-func (u *usecase) CreateTask(ctx context.Context, user_id int, username string, title string, description string, status string, due_date time.Time, labels []int) (err error) {
+func (u *usecase) CreateTask(ctx context.Context, user_id int, username string, title string, description string, status string, priority string, orderVal int, due_date time.Time, labels []int) (err error) {
 	span, ctx := util.UpdateCtxSpanUsecase(ctx)
 	defer span.End()
 
@@ -26,6 +26,8 @@ func (u *usecase) CreateTask(ctx context.Context, user_id int, username string, 
 		UserID:      user_id,
 		Label:       label,
 		Status:      status,
+		Priority:    priority,
+		Order:       orderVal,
 		DueDate:     due_date,
 		CreatedBy:   username,
 		CreatedDate: time.Now(),

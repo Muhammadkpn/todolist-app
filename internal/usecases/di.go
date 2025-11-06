@@ -7,6 +7,8 @@ import (
 	labelUsecaseImpl "base/internal/usecases/label/impl"
 	"base/internal/usecases/shared"
 	sharedV1 "base/internal/usecases/shared/impl/v1"
+	subtaskUsecase "base/internal/usecases/subtask"
+	subtaskUsecaseImpl "base/internal/usecases/subtask/impl"
 	taskUsecase "base/internal/usecases/task"
 	taskUsecaseImpl "base/internal/usecases/task/impl"
 	userUsecase "base/internal/usecases/user"
@@ -20,11 +22,12 @@ import (
 type Usecase struct {
 	dig.In
 
-	Task   taskUsecase.Usecase
-	User   userUsecase.Usecase
-	Label  labelUsecase.Usecase
-	Shared shared.UseCase
-	Jwt    jwtUsecase.Usecase
+	Task    taskUsecase.Usecase
+	User    userUsecase.Usecase
+	Label   labelUsecase.Usecase
+	Subtask subtaskUsecase.Usecase
+	Shared  shared.UseCase
+	Jwt     jwtUsecase.Usecase
 }
 
 // (required)depedency injection for usecase, for inject the depedency we need to provide usecase`s init func in the register function
@@ -43,6 +46,10 @@ func Register(container *dig.Container) error {
 
 	if err := container.Provide(labelUsecaseImpl.New); err != nil {
 		return fmt.Errorf("[DI] error provide Label usecase: %+v", err)
+	}
+
+	if err := container.Provide(subtaskUsecaseImpl.New); err != nil {
+		return fmt.Errorf("[DI] error provide Subtask usecase: %+v", err)
 	}
 
 	if err := container.Provide(jwtUsecaseImpl.New); err != nil {

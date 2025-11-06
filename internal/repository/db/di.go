@@ -10,15 +10,19 @@ import (
 	labelRepo "base/internal/repository/db/label"
 	labelImpl "base/internal/repository/db/label/impl"
 
+	subtaskRepo "base/internal/repository/db/subtask"
+	subtaskImpl "base/internal/repository/db/subtask/impl"
+
 	"go.uber.org/dig"
 )
 
 type Repository struct {
 	dig.In
 
-	UserRepository  userRepo.Repository
-	taskRepository  taskRepo.Repository
-	labelRepository labelRepo.Repository
+	UserRepository    userRepo.Repository
+	taskRepository    taskRepo.Repository
+	labelRepository   labelRepo.Repository
+	SubtaskRepository subtaskRepo.Repository
 }
 
 func Register(container *dig.Container) error {
@@ -35,6 +39,11 @@ func Register(container *dig.Container) error {
 	}
 
 	err = container.Provide(labelImpl.New)
+	if err != nil {
+		return err
+	}
+
+	err = container.Provide(subtaskImpl.New)
 	if err != nil {
 		return err
 	}

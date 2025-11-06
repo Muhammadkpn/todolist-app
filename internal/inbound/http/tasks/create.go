@@ -22,9 +22,21 @@ func (c *Controller) CreateTask(ctx context.Context, request CreateTaskRequestOb
 		}, nil
 	}
 
-	// CreateTask(ctx context.Context, user_id int, username string, title string, description string, status string, due_date time.Time, labels []int) (err error)
+	// CreateTask with priority and order support
 	userId, _ := strconv.Atoi(claims.Id)
-	err = c.Tasks.CreateTask(ctx, userId, claims.Username, request.Body.Title, request.Body.Description, request.Body.Status, request.Body.DueDate.Time, *request.Body.Labels)
+
+	// Set default values if not provided
+	priority := "MEDIUM"
+	if request.Body.Priority != nil {
+		priority = *request.Body.Priority
+	}
+
+	orderVal := 0
+	if request.Body.Order != nil {
+		orderVal = *request.Body.Order
+	}
+
+	err = c.Tasks.CreateTask(ctx, userId, claims.Username, request.Body.Title, request.Body.Description, request.Body.Status, priority, orderVal, request.Body.DueDate.Time, *request.Body.Labels)
 
 	if err != nil {
 		return CreateTask400JSONResponse{
